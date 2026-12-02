@@ -44,8 +44,8 @@ public class Controller3D {
 
         this.renderer = new Renderer(panel.getWidth(), panel.getHeight(), lineRasterizer, camera.getViewMatrix());
 
-//        camera.left(5);
-//        renderer.setViewMatrix(camera.getViewMatrix());
+        camera.left(5);
+        renderer.setViewMatrix(camera.getViewMatrix());
 
         this.renderer.setProjectionMatrix(projectionMatrix);
 
