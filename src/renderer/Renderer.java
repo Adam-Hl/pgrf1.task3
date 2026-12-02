@@ -40,7 +40,8 @@ public class Renderer {
             Vec3D vB = pB.mul(1.0 / pB.getW()).ignoreW();
 
             // transformace do okna obrazovky
-            vA = vA.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((with - 1 / 2.0), (height - 1 / 2.0), 1));
+            // předělat na zvlášt metodu
+            vA = vA.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((with - 1) / 2.0, (height - 1) / 2.0, 1));
             vB = vB.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((with - 1) / 2.0, (height - 1) / 2.0, 1));
 
             lineRasterizer.rasterize((int) Math.round(vA.getX()), (int) Math.round(vA.getY()), (int) Math.round(vB.getX()), (int) Math.round(vB.getY()));
