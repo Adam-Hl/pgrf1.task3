@@ -161,8 +161,8 @@ public class Controller3D {
                 if (selectedSolid != null && editMode != null) {
                     if (!editMode.equals(EditMode.NONE)) {
                         // při pohybu myší s vybraným objektem a aktivním editovacím režimem (TRANSLATE, ROTATE, SCALE) provádíme transformace objektu
-                        Point3D center = selectedSolid.getCenter();
                         Point3D newPoint = pointUtil.get3DCoordinates(e.getX(), e.getY(), projectionMatrix, camera);
+                        Point3D originalCenter = selectedSolid.getCenter();
 
                         double dx3d = newPoint.getX() - oldPoint.getX();
                         double dy3d = newPoint.getY() - oldPoint.getY();
@@ -195,7 +195,6 @@ public class Controller3D {
                             }
                         } else if (editMode.equals(EditMode.ROTATE) && selectedAxis != null) {
                             if (selectedSolid != null && !selectedAxis.equals(AvailableAxis.NONE)) {
-                                Point3D originalCenter = selectedSolid.getCenter();
                                 translateSelectedSolidToOrigin();
                                 if (selectedAxis == AvailableAxis.X_AXIS) {
                                     selectedSolid.setModel(selectedSolid.getModel().mul(new Mat4RotX(Math.toRadians(-dx))));
@@ -209,6 +208,7 @@ public class Controller3D {
                         } else if (editMode.equals(EditMode.SCALE)) {
                             if (selectedSolid != null) {
                                 double scaleFactor = 1 + (dx * 0.01);
+                                translateSelectedSolidToOrigin();
                                 if (selectedAxis == AvailableAxis.X_AXIS) {
                                     selectedSolid.setModel(selectedSolid.getModel().mul(new Mat4Scale(scaleFactor, 1, 1)));
                                 } else if (selectedAxis == AvailableAxis.Y_AXIS) {
@@ -218,6 +218,7 @@ public class Controller3D {
                                 } else {
                                     selectedSolid.setModel(selectedSolid.getModel().mul(new Mat4Scale(scaleFactor, scaleFactor, scaleFactor)));
                                 }
+                                translateSelectedSolidBack(originalCenter);
                             }
                         }
                         // aktualizace starého bodu pro další pohyb
@@ -234,6 +235,7 @@ public class Controller3D {
         panel.addMouseWheelListener(e -> {
             if (perspectiveType == PerspectiveType.ORTHOGRAPHIC) {
                 // U ortografické projekce měníme velikost projekčního boxu
+                //TODO: nedochází ke změně čehosi u ORTO a blbě se to ořezává
                 double scaleFactor = 1 + e.getPreciseWheelRotation() * 0.1;
                 orthographicHeight = orthographicHeight * scaleFactor;
                 if (orthographicHeight < 0.1) {
