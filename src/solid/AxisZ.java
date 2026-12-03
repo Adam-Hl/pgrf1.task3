@@ -10,5 +10,7 @@ public class AxisZ extends Solid {
 
         ib.add(0);
         ib.add(1);
+
+        color = 0xFF0000FF; // blue color
     }
 }

@@ -10,5 +10,7 @@ public class AxisY extends Solid {
 
         ib.add(0);
         ib.add(1);
+
+        color = 0xFF00FF00; // green color
     }
 }

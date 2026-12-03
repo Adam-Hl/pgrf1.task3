@@ -10,5 +10,7 @@ public class AxisX extends Solid {
 
         ib.add(0);
         ib.add(1);
+
+        color = 0xFFFF0000; // red color
     }
 }
