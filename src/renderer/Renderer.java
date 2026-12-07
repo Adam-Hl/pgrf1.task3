@@ -68,63 +68,19 @@ public class Renderer {
     }
 
     private Point3D[] clipLine(Point3D pA, Point3D pB) {
-        for (ClipPlane plane : ClipPlane.values()) {
-            boolean aInside = isInside(pA, plane);
-            boolean bInside = isInside(pB, plane);
+        boolean aInside = isInside(pA);
+        boolean bInside = isInside(pB);
 
-            int state = (aInside ? 1 : 0) + (bInside ? 2 : 0);
-
-            switch (state) {
-                case 0: // oba body jsou venku -> celá úsečka je mimo
-                    return null;
-                case 1: // pA je uvnitř, pB je venku -> pB se posune na hranici
-                    pB = intersect(pA, pB, plane);
-                    break;
-                case 2: // pA je venku, pB je uvnitř -> pA se posune na hranici
-                    pA = intersect(pA, pB, plane);
-                    break;
-                case 3: // oba body jsou uvnitř -> nic se nemění
-                    break;
-            }
-        }
-        return new Point3D[]{pA, pB};
-    }
-
-    private boolean isInside(Point3D p, ClipPlane plane) {
-        switch (plane) {
-            case LEFT:   return p.getX() >= -p.getW();
-            case RIGHT:  return p.getX() <= p.getW();
-            case BOTTOM: return p.getY() >= -p.getW();
-            case TOP:    return p.getY() <= p.getW();
-            case NEAR:   return p.getZ() >= 0;
-            case FAR:    return p.getZ() <= p.getW();
-            default:     return false;
+        if (aInside && bInside) {
+            return new Point3D[]{pA, pB}; // oba body jsou uvnitř
+        } else {
+            return null; // alespoň jeden bod je mimo
         }
     }
 
-    private Point3D intersect(Point3D pA, Point3D pB, ClipPlane plane) {
-        double t = 0;
-        switch (plane) {
-            case LEFT:
-                t = (pA.getW() + pA.getX()) / ((pA.getW() + pA.getX()) - (pB.getW() + pB.getX()));
-                break;
-            case RIGHT:
-                t = (pA.getW() - pA.getX()) / ((pA.getW() - pA.getX()) - (pB.getW() - pB.getX()));
-                break;
-            case BOTTOM:
-                t = (pA.getW() + pA.getY()) / ((pA.getW() + pA.getY()) - (pB.getW() + pB.getY()));
-                break;
-            case TOP:
-                t = (pA.getW() - pA.getY()) / ((pA.getW() - pA.getY()) - (pB.getW() - pB.getY()));
-                break;
-            case NEAR:
-                t = pA.getZ() / (pA.getZ() - pB.getZ());
-                break;
-            case FAR:
-                t = (pA.getW() - pA.getZ()) / ((pA.getW() - pA.getZ()) - (pB.getW() - pB.getZ()));
-                break;
-        }
-        // lineární interpolace v homogenních souřadnicích: pA * (1 - t) + pB * t
-        return pA.mul(1 - t).add(pB.mul(t));
+    private boolean isInside(Point3D p) {
+        return p.getX() >= -p.getW() && p.getX() <= p.getW() &&
+               p.getY() >= -p.getW() && p.getY() <= p.getW() &&
+               p.getZ() >= 0 && p.getZ() <= p.getW();
     }
 }

@@ -4,8 +4,8 @@ import transforms.Point3D;
 
 public class LargeAxisY extends Solid {
     public LargeAxisY(Point3D center) {
-        vb.add(new Point3D(center.getX(), center.getY() - 10, center.getZ()));
-        vb.add(new Point3D(center.getX(), center.getY() + 10, center.getZ()));
+        vb.add(new Point3D(center.getX(), center.getY() - 2, center.getZ()));
+        vb.add(new Point3D(center.getX(), center.getY() + 2, center.getZ()));
 
         ib.add(0);
         ib.add(1);
