@@ -15,9 +15,7 @@ import view.ToolBar;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 
 public class Controller3D {
     private final Panel panel;
@@ -102,14 +100,14 @@ public class Controller3D {
 
     private void initListeners() {
         // 1. Uložení výchozí pozice při stisku tlačítka myši
-        panel.addMouseListener(new java.awt.event.MouseAdapter() {
+        panel.addMouseListener(new MouseAdapter() {
             @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
                 // BUTTON1 = levé, BUTTON2 = prostřední (kolečko), BUTTON3 = pravé
-                if (e.getButton() == java.awt.event.MouseEvent.BUTTON2) {
+                if (e.getButton() == MouseEvent.BUTTON2) {
                     oldX = e.getX();
                     oldY = e.getY();
-                } else if (e.getButton() == java.awt.event.MouseEvent.BUTTON3) {
+                } else if (e.getButton() == MouseEvent.BUTTON3) {
                     // výběr objektu při kliknutí pravým tlačítkem myši
                     if (selectedSolid != null) {
                         selectedSolid.setColor(0xFFFFFF); // reset barvy předchozího vybraného objektu
@@ -119,7 +117,7 @@ public class Controller3D {
                         selectedSolid.setColor(0xFFFF00); // žlutá barva pro vybraný objekt
                         sceneRenderer.renderScene();
                     }
-                } else if (e.getButton() == java.awt.event.MouseEvent.BUTTON1) {
+                } else if (e.getButton() == MouseEvent.BUTTON1) {
                     setEditMode(EditMode.NONE);
                     setAxis(AvailableAxis.NONE);
                     scene.delLargeAxis();
@@ -129,11 +127,11 @@ public class Controller3D {
         });
 
         // 2. Otáčení kamery kolem cílového bodu při tažení myší
-        panel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+        panel.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
-            public void mouseDragged(java.awt.event.MouseEvent e) {
+            public void mouseDragged(MouseEvent e) {
                 // Kontrola, zda je držené levé tlačítko (pro pravé použij BUTTON3_DOWN_MASK, pro kolečko BUTTON2_DOWN_MASK)
-                if ((e.getModifiersEx() & java.awt.event.InputEvent.BUTTON2_DOWN_MASK) != 0) {
+                if ((e.getModifiersEx() & InputEvent.BUTTON2_DOWN_MASK) != 0) {
                     int dx = e.getX() - oldX;
                     int dy = e.getY() - oldY;
 
@@ -183,13 +181,13 @@ public class Controller3D {
                                     dy3d = 0;
                                 }
                                 if (perspectiveType == PerspectiveType.PERSPECTIVE) {
-                                    dx3d *= 30;
-                                    dy3d *= 30;
-                                    dz3d *= 30;
+                                    dx3d *= 5;
+                                    dy3d *= 5;
+                                    dz3d *= 5;
                                 } else if (perspectiveType == PerspectiveType.ORTHOGRAPHIC) {
-                                    dx3d *= (orthographicHeight / raster.getHeight()) * 40;
-                                    dy3d *= (orthographicHeight / raster.getHeight()) * 40;
-                                    dz3d *= (orthographicHeight / raster.getHeight()) * 40;
+                                    dx3d *= (orthographicHeight / raster.getHeight()) * 80;
+                                    dy3d *= (orthographicHeight / raster.getHeight()) * 80;
+                                    dz3d *= (orthographicHeight / raster.getHeight()) * 80;
                                 }
                                 selectedSolid.setModel(selectedSolid.getModel().mul(new Mat4Transl(dx3d, dy3d, dz3d))); // přidání translace k modelu solidu
                             }
@@ -235,7 +233,6 @@ public class Controller3D {
         panel.addMouseWheelListener(e -> {
             if (perspectiveType == PerspectiveType.ORTHOGRAPHIC) {
                 // U ortografické projekce měníme velikost projekčního boxu
-                //TODO: nedochází ke změně čehosi u ORTO a blbě se to ořezává
                 double scaleFactor = 1 + e.getPreciseWheelRotation() * 0.1;
                 orthographicHeight = orthographicHeight * scaleFactor;
                 if (orthographicHeight < 0.1) {
@@ -299,7 +296,7 @@ public class Controller3D {
                 .put(KeyStroke.getKeyStroke(keyCode, modifiers), actionName);
         shortcutHost.getActionMap().put(actionName, new AbstractAction() {
             @Override
-            public void actionPerformed(java.awt.event.ActionEvent e) {
+            public void actionPerformed(ActionEvent e) {
                 action.run();
             }
         });
@@ -349,13 +346,13 @@ public class Controller3D {
         this.selectedAxis = axis;
         if (axis == AvailableAxis.X_AXIS) {
             toolBar.getbAxisX().setSelected(true);
-            scene.addLargeAxis(new solid.LargeAxisX(selectedSolid.getCenter()));
+            scene.addLargeAxis(new LargeAxisX(selectedSolid.getCenter()));
         } else if (axis == AvailableAxis.Y_AXIS) {
             toolBar.getbAxisY().setSelected(true);
-            scene.addLargeAxis(new solid.LargeAxisY(selectedSolid.getCenter()));
+            scene.addLargeAxis(new LargeAxisY(selectedSolid.getCenter()));
         } else if (axis == AvailableAxis.Z_AXIS) {
             toolBar.getbAxisZ().setSelected(true);
-            scene.addLargeAxis(new solid.LargeAxisZ(selectedSolid.getCenter()));
+            scene.addLargeAxis(new LargeAxisZ(selectedSolid.getCenter()));
         } else if (axis == AvailableAxis.NONE) {
             toolBar.clearSelectionAxis();
             scene.delLargeAxis();
@@ -380,18 +377,6 @@ public class Controller3D {
     private void translateSelectedSolidBack(Point3D originalCenter) {
         if (selectedSolid != null) {
             selectedSolid.setModel(selectedSolid.getModel().mul(new Mat4Transl(originalCenter.getX(), originalCenter.getY(), originalCenter.getZ())));
-        }
-    }
-
-    private void rotateSelectedSolidToDefaultOrientation() {
-        if (selectedSolid != null) {
-            selectedSolid.setModel(new Mat4Identity());
-        }
-    }
-
-    private void rotateSelectedSolidBack(Mat4 originalModel) {
-        if (selectedSolid != null) {
-            selectedSolid.setModel(originalModel);
         }
     }
 

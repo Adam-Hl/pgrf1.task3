@@ -12,10 +12,6 @@ public class Renderer {
     private LineRasterizer lineRasterizer;
     private Mat4 viewMatrix;
     private Mat4 projectionMatrix;
-    // ořezávací plochy
-    private enum ClipPlane {
-        NEAR, FAR, LEFT, RIGHT, BOTTOM, TOP
-    }
 
     public Renderer(int with, int height, LineRasterizer lineRasterizer, Mat4 viewMatrix) {
         this.width = with;
@@ -50,10 +46,10 @@ public class Renderer {
             Vec3D vB = pB.mul(1.0 / pB.getW()).ignoreW();
 
             // transformace do okna obrazovky
-            // TODO:předělat na zvlášt metodu
-            vA = vA.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
-            vB = vB.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
+            vA = transformToWindow(vA);
+            vB = transformToWindow(vB);
 
+            // rasterizace úsečky
             lineRasterizer.setColor(solid.getColor());
             lineRasterizer.rasterize((int) Math.round(vA.getX()), (int) Math.round(vA.getY()), (int) Math.round(vB.getX()), (int) Math.round(vB.getY()));
         }
@@ -82,5 +78,9 @@ public class Renderer {
         return p.getX() >= -p.getW() && p.getX() <= p.getW() &&
                p.getY() >= -p.getW() && p.getY() <= p.getW() &&
                p.getZ() >= 0 && p.getZ() <= p.getW();
+    }
+
+    private Vec3D transformToWindow(Vec3D v) {
+        return v.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
     }
 }

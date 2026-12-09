@@ -20,23 +20,6 @@ public class FindClosest {
         this.maxDistance = maxDistance;
     }
 
-    public Point3D findClosestPoint(int mouseX, int mouseY) {
-        double closestDistance = maxDistance;
-        Point3D closestPoint = null;
-        Record output;
-        // hledání nejbližšího bodu tvaru k aktuální pozici myši pomocí Pythagorovy věty
-        for (Solid solid : scene.getSolids()) {
-            for (Point3D point : solid.getVb()) {
-                    double distance = Math.sqrt(Math.pow(point.getX() - mouseX, 2) + Math.pow(point.getY() - mouseY, 2));
-                    if (distance < closestDistance) {
-                        closestDistance = distance;
-                        closestPoint = point;
-                }
-            }
-        }
-        return closestPoint;
-    }
-
     public Solid findClosestSolid(int mouseX, int mouseY, Raster raster, Mat4 projectionMatrix, Camera camera) {
         double closestDistance = maxDistance;
         Solid closestSolid = null;
