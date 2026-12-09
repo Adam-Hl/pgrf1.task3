@@ -33,7 +33,7 @@ public class Renderer {
             Point3D pA = solid.getVb().get(indexA);
             Point3D pB = solid.getVb().get(indexB);
 
-            // model space -> world space -> view space -> clip space
+            // model space -M-> world space -V-> view space -P-> clip space
             pA = pA.mul(MVP);
             pB = pB.mul(MVP);;
 
@@ -45,12 +45,12 @@ public class Renderer {
             pA = clipped[0];
             pB = clipped[1];
 
-            // dehomogenizace
+            // dehomogenizace -> NDC
             Vec3D vA = pA.mul(1.0 / pA.getW()).ignoreW();
             Vec3D vB = pB.mul(1.0 / pB.getW()).ignoreW();
 
             // transformace do okna obrazovky
-            // předělat na zvlášt metodu
+            // TODO:předělat na zvlášt metodu
             vA = vA.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
             vB = vB.mul(new Vec3D(1, -1, 1)).add(new Vec3D(1, 1, 0)).mul(new Vec3D((width - 1) / 2.0, (height - 1) / 2.0, 1));
 
