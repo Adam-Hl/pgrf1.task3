@@ -30,11 +30,24 @@ public class ToolBar extends JToolBar {
 
     // tlačítka pro výběr nástrojů
     public ToolBar() {
+        this.setLayout(new GridLayout(2, 1, 0, 0));
+
+        // vytvoření řádků
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        add(row1);
+        add(row2);
+
         // nastavení skupin
         ProjectionPanel.setBorder(BorderFactory.createTitledBorder("Projection"));
         TransformPanel.setBorder(BorderFactory.createTitledBorder("Transform"));
         AxisPanel.setBorder(BorderFactory.createTitledBorder("Axis"));
         AddPanel.setBorder(BorderFactory.createTitledBorder("Add"));
+
+        row1.add(ProjectionPanel);
+        row1.add(TransformPanel);
+        row1.add(AxisPanel);
+        row2.add(AddPanel);
 
         // Perspective / Orthographic
         perspectiveGroup.add(bPerspective);
@@ -48,7 +61,6 @@ public class ToolBar extends JToolBar {
 
         ProjectionPanel.add(bPerspective);
         ProjectionPanel.add(bOrthographic);
-        add(ProjectionPanel);
 
         // Edit modes
         editGroup.add(bTranslate);
@@ -65,7 +77,6 @@ public class ToolBar extends JToolBar {
         TransformPanel.add(bTranslate);
         TransformPanel.add(bRotate);
         TransformPanel.add(bScale);
-        add(TransformPanel);
 
         // Axis selection
         axisGroup.add(bAxisX);
@@ -82,7 +93,6 @@ public class ToolBar extends JToolBar {
         AxisPanel.add(bAxisX);
         AxisPanel.add(bAxisY);
         AxisPanel.add(bAxisZ);
-        add(AxisPanel);
 
         // Add buttons
         JButton bAddCube = new JButton("Add Cube");
@@ -90,6 +100,12 @@ public class ToolBar extends JToolBar {
             controller3D.addSolid(new Cube());
         });
         AddPanel.add(bAddCube);
+
+        JButton bAddPyramid = new JButton("Add Pyramid");
+        bAddPyramid.addActionListener(e -> {
+            controller3D.addSolid(new solid.Pyramid());
+        });
+        AddPanel.add(bAddPyramid);
 
         JButton bAddIcosahedron = new JButton("Add Icosahedron");
         bAddIcosahedron.addActionListener(e -> {
@@ -103,6 +119,12 @@ public class ToolBar extends JToolBar {
         });
         AddPanel.add(bAddTorus);
 
+        JButton bAddCurverBezier = new JButton("Add Bezier Curve");
+        bAddCurverBezier.addActionListener(e -> {
+            controller3D.addSolid(new solid.CurveBezier());
+        });
+        AddPanel.add(bAddCurverBezier);
+
         JButton bAddAxis = new JButton("Add Axis");
         bAddAxis.addActionListener(e -> {
             controller3D.addAxis();
@@ -115,19 +137,12 @@ public class ToolBar extends JToolBar {
         });
         AddPanel.add(bAddXYPlane);
 
-        add(AddPanel);
-
         // Del
         JButton bClear = new JButton("Clear");
         bClear.addActionListener(e -> {
             controller3D.clear();
         });
-        add(bClear);
-
-        // pružné roztažení mezi tlačítky a štítkem
-        add(Box.createHorizontalGlue());
-        add(modeLabel);
-
+        row2.add(bClear);
     }
 
     public JRadioButton getbTranslate() {

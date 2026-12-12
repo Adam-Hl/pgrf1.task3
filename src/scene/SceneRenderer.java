@@ -48,9 +48,6 @@ public class SceneRenderer {
     }
 
     public void clearScene() {
-        for (Solid solid : scene.getSolids()) {
-            System.out.println("Removing solid: " + solid.getClass().getSimpleName() + " with center: " + solid.getCenter());
-        }
         scene.setAxis(new ArrayList<>());
         scene.setSolids(new ArrayList<>());
         scene.setNonSelectableSolids(new ArrayList<>());

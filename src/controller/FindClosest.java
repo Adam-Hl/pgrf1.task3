@@ -25,14 +25,11 @@ public class FindClosest {
         Solid closestSolid = null;
         PointUtil pointUtil = new PointUtil(raster);
         // hledání nejbližšího tvaru k aktuální pozici myši v 3D prostoru
-        System.out.println("----");
         for (Solid solid : scene.getSolids()) {
             Point3D center = solid.getCenter();
             Point2D center2D = pointUtil.get2DCoordinates(center, projectionMatrix, camera);
             double distance = Math.sqrt(Math.pow(center2D.getX() - mouseX, 2) + Math.pow(center2D.getY() - mouseY, 2));
-            System.out.println("Distance: " + distance);
             if (distance < closestDistance) {
-                System.out.println("Closest solid: " + solid + " distance: " + distance);
                 closestDistance = distance;
                 closestSolid = solid;
             }
